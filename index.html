@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Freqtrade 加密貨幣交易機器人 — 依原版文件重現展示</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#16181d;--mut:#667085;--line:#e3e6ec;--acc:#0b6e4f;--acc2:#175cd3;--warn-bg:#fff6e0;--warn-line:#e8c96a;--warn-ink:#6b5200;--chip:#eef1f5;--good:#12805c;--bad:#d92d20;--radius:12px}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0e12;--panel:#161a21;--ink:#f2f4f7;--mut:#98a2b3;--line:#262c38;--acc:#32d583;--acc2:#84adff;--warn-bg:#2a2105;--warn-line:#7a5f10;--warn-ink:#f5d97a;--chip:#1f2530;--good:#32d583;--bad:#f97066}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{font:inherit;color:inherit;min-height:38px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 13px}
+button:hover{border-color:var(--mut)}button.on{background:var(--ink);color:var(--bg);font-weight:600}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700;font-size:16px;padding:10px 22px}
+@media(prefers-color-scheme:dark){button.primary{color:#06281c}}
+select,input[type=number],input[type=text]{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 10px;max-width:100%}
+input[type=range]{width:130px;accent-color:var(--acc)}
+a{color:var(--acc2)}
+.banner{background:var(--warn-bg);border-bottom:1px solid var(--warn-line);color:var(--warn-ink);padding:10px 16px;font-size:13.5px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:27px;margin:6px 0 2px;letter-spacing:-.02em}h2{font-size:20px;margin:30px 0 8px}h3{font-size:16px;margin:18px 0 6px}
+.sub{color:var(--mut);margin:0 0 10px}.small{font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.chip{background:var(--chip);border-radius:999px;padding:4px 11px;font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+label.f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:14px}
+label.f>span:first-child{color:var(--mut)}label.f b{font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+label.f input[type=number]{width:96px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{background:var(--chip);border-radius:9px;padding:6px 10px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:11px 13px}
+.metric .k{font-size:12.5px;color:var(--mut)}.metric .v{font-size:20px;font-weight:750;font-variant-numeric:tabular-nums}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;white-space:nowrap}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600;background:var(--chip)}
+canvas{width:100%;height:230px;display:block}
+pre{background:var(--chip);border-radius:10px;padding:12px;overflow:auto;font-size:12.5px;max-height:340px;white-space:pre-wrap;word-break:break-word}
+.log{background:#101828;color:#d0f5e3;border-radius:10px;padding:12px;font:12.5px/1.6 ui-monospace,Menlo,monospace;height:210px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.st{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+.stA{background:#d3f8df;color:#05603a}.stB{background:#e0eaff;color:#1849a9}.stC{background:#fef0c7;color:#93370d}.stD{background:#fee4e2;color:#912018}
+@media(prefers-color-scheme:dark){.stA{background:#054f31;color:#a6f4c5}.stB{background:#1849a9;color:#d1e0ff}.stC{background:#7a2e0e;color:#fedf89}.stD{background:#7a271a;color:#fecdca}}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:10px 0}
+nav.toc{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}nav.toc a{background:var(--chip);color:var(--ink);text-decoration:none;border-radius:999px;padding:5px 12px;font-size:13.5px}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
+.cmdgrid{display:flex;flex-wrap:wrap;gap:6px}.cmdgrid button{font:12.5px ui-monospace,Menlo,monospace;min-height:32px;padding:4px 9px}
+@media(max-width:640px){h1{font-size:22px}canvas{height:190px}label.f{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="banner"><b>誠實標示：</b>本頁是<b>依 Freqtrade 原版公開文件／README 重現的展示站，不是原版軟體</b>，沒有安裝、沒有執行原版程式。所有價格是<b>示範數據（種子亂數合成 K 線，標明為 demo）</b>或你上傳的 CSV；dry-run 是紙上模擬，<b>絕不下真單、不連真帳戶、不需要任何 API 金鑰</b>。mock／子集／blocked 逐項標在下方覆蓋清單。原版文件也提醒：先用 Dry-Run、不要拿怕賠的錢冒險、風險自負。</div>
+<div class="wrap">
+<h1>Freqtrade 加密貨幣交易機器人</h1>
+<p class="sub">免費開源的 Python 加密貨幣交易機器人：回測（backtesting）、dry-run 模擬、策略參數最佳化（hyperopt）、FreqAI 自適應機器學習，可用 Telegram 或 WebUI 控制。原版：<a href="https://github.com/freqtrade/freqtrade" target="_blank" rel="noopener">github.com/freqtrade/freqtrade</a>，文件：<a href="https://www.freqtrade.io/en/stable/" target="_blank" rel="noopener">freqtrade.io</a>。</p>
+<div class="chips">
+<span class="chip">★ 58,580（2026-12-31 查 GitHub；派工時約 58,498）</span><span class="chip">授權 GPL-3.0</span><span class="chip">Python 3.12+</span>
+<span class="chip">現貨交易所：Binance／OKX／Bybit／Kraken／Gate／Bitget／HTX 等（僅列名，本站不連線）</span><span class="chip" id="covChip">覆蓋率計算中…</span>
+</div>
+<nav class="toc"><a href="#backtest">① 選策略回測</a><a href="#results">② 績效與交易明細</a><a href="#hyperopt">③ Hyperopt 子集</a><a href="#dryrun">④ Dry-Run 模擬</a><a href="#telegram">⑤ Telegram mock</a><a href="#config">⑥ 設定／策略檔產生</a><a href="#cli">⑦ CLI 指令盤點</a><a href="#coverage">⑧ 覆蓋清單</a></nav>
+
+<h2 id="backtest">① 選策略參數 → 回測（backtesting）</h2>
+<p class="small">照原版策略結構重現：<code>populate_indicators</code>（算指標）→ <code>populate_entry_trend</code>（進場訊號）→ <code>populate_exit_trend</code>（出場訊號），加上 <code>minimal_roi</code>（達標停利表）、<code>stoploss</code>（停損）、<code>trailing_stop</code>（移動停損）。訊號在 K 線收盤成立、下一根開盤進場（不用未來資料）；停損／停利在 K 線內用高低價觸發；手續費雙邊扣。改任何參數會自動重跑。</p>
+<div class="grid">
+<div class="card"><h3>交易對白名單／黑名單（pair_whitelist / pair_blacklist）</h3>
+<div class="checks" id="pairChecks"></div>
+<label class="f"><span>黑名單（強制排除一對）</span><select id="blacklist"><option value="">（無）</option></select></label>
+<label class="f"><span>動態 pairlist 子集：依示範成交量排序取前 N 對</span><input type="number" id="pairTopN" value="5" min="1" max="5"></label>
+<button id="testPairlist">test-pairlist：預覽實際交易對</button>
+<p class="small" id="pairlistOut"></p>
+<label class="f"><span>timeframe 時間週期</span><select id="timeframe"><option>5m</option><option>15m</option><option selected>1h</option><option>4h</option><option>1d</option></select></label>
+<label class="f"><span>回測 K 線根數（timerange 子集）</span><input type="number" id="nCandles" value="720" min="120" max="3000" step="60"></label>
+<label class="f"><span>示範數據種子（換種子＝換一段行情）</span><input type="number" id="seed" value="42" min="1" max="9999"></label>
+<p class="small">或上傳你自己的 OHLCV CSV（欄位 date,open,high,low,close,volume）取代示範數據，只跑單一交易對：<input type="file" id="csvFile" accept=".csv,text/csv"> <span id="csvMsg"></span></p>
+</div>
+<div class="card"><h3>策略（strategy）</h3>
+<label class="f"><span>策略邏輯（依原版文件範例型態）</span><select id="strategy">
+<option value="rsi">RSI 超賣反彈（文件 101 範例型：RSI&lt;30 進、&gt;70 出）</option>
+<option value="ema">EMA 快慢線交叉</option>
+<option value="macd">MACD 柱狀翻正／翻負</option>
+<option value="bb">布林通道下軌反彈／中軌出場</option>
+</select></label>
+<label class="f"><span>RSI 週期</span><span><input type="range" id="rsiPeriod" min="5" max="30" value="14"><b id="rsiPeriodV">14</b></span></label>
+<label class="f"><span>RSI 進場門檻（低於買）</span><span><input type="range" id="rsiBuy" min="10" max="50" value="30"><b id="rsiBuyV">30</b></span></label>
+<label class="f"><span>RSI 出場門檻（高於賣）</span><span><input type="range" id="rsiSell" min="50" max="90" value="70"><b id="rsiSellV">70</b></span></label>
+<label class="f"><span>EMA 快線／慢線</span><span><input type="number" id="emaFast" value="9" min="3" max="50" style="width:64px"> / <input type="number" id="emaSlow" value="26" min="5" max="120" style="width:64px"></span></label>
+<label class="f"><span>布林週期／標準差倍數</span><span><input type="number" id="bbPeriod" value="20" min="5" max="60" style="width:64px"> / <input type="number" id="bbDev" value="2" min="1" max="3.5" step="0.1" style="width:64px"></span></label>
+<p class="small" id="stratDesc"></p>
+</div>
+<div class="card"><h3>資金與出場設定（config）</h3>
+<label class="f"><span>dry_run_wallet 起始模擬資金 (USDT)</span><input type="number" id="wallet" value="1000" min="100" step="100"></label>
+<label class="f"><span>stake_amount 每筆投入 (USDT)</span><input type="number" id="stake" value="200" min="10" step="10"></label>
+<label class="f"><span>max_open_trades 最多同時持倉</span><input type="number" id="maxOpen" value="3" min="1" max="5"></label>
+<label class="f"><span>手續費 fee（每邊 %）</span><input type="number" id="fee" value="0.1" min="0" max="1" step="0.01"></label>
+<label class="f"><span>滑價 slippage（每邊 %，子集）</span><input type="number" id="slip" value="0.02" min="0" max="1" step="0.01"></label>
+<label class="f"><span>stoploss 停損（%）</span><span><input type="range" id="stoploss" min="1" max="30" value="10"><b id="stoplossV">-10%</b></span></label>
+<label class="f"><span>minimal_roi：0 分鐘達標停利 %</span><input type="number" id="roi0" value="4" min="0" step="0.5"></label>
+<label class="f"><span>minimal_roi：60 分鐘後 %</span><input type="number" id="roi60" value="2" min="0" step="0.5"></label>
+<label class="f"><span>minimal_roi：240 分鐘後 %</span><input type="number" id="roi240" value="1" min="0" step="0.5"></label>
+<label class="f"><span>trailing_stop 移動停損</span><input type="checkbox" id="trailing"></label>
+<label class="f"><span>trailing_stop_positive（%）</span><input type="number" id="trailPos" value="2" min="0" step="0.5"></label>
+<label class="f"><span>trailing_stop_positive_offset（%）</span><input type="number" id="trailOff" value="3" min="0" step="0.5"></label>
+<label class="f"><span>法幣顯示匯率 USDT→TWD（手填，非即時）</span><input type="number" id="fx" value="32" min="1" step="0.1"></label>
+</div>
+<div class="card"><h3>Protections 保護機制（子集，原版文件四種）</h3>
+<label class="f"><span>CooldownPeriod 賣出後冷卻（根 K 線）</span><span><input type="checkbox" id="protCool" checked> <input type="number" id="coolN" value="3" min="0" max="50" style="width:64px"></span></label>
+<label class="f"><span>StoplossGuard 連續停損鎖定（次數上限）</span><span><input type="checkbox" id="protGuard" checked> <input type="number" id="guardN" value="3" min="1" max="20" style="width:64px"></span></label>
+<label class="f"><span>MaxDrawdown 回撤達 % 全停</span><span><input type="checkbox" id="protDD"> <input type="number" id="ddN" value="20" min="1" max="80" style="width:64px"></span></label>
+<label class="f"><span>LowProfitPairs 低獲利交易對鎖定</span><input type="checkbox" id="protLow"></label>
+<p class="small">原版 protections 在回測需加 <code>--enable-protections</code> 才啟用；本站勾選即啟用，參數為簡化子集（lookback 固定全程）。被保護機制擋下的進場次數會顯示在結果。</p>
+<div class="row"><button class="primary" id="runBtn">▶ 執行回測 backtesting</button></div>
+<p class="small" id="runMsg"></p>
+</div>
+</div>
+
+<h2 id="results">② 績效指標與交易明細（backtesting 結果）</h2>
+<p class="small" id="dataNote"></p>
+<div class="metrics" id="metrics"></div>
+<div class="grid2">
+<div class="card"><h3>資金曲線 plot-profit（子集）</h3><canvas id="equityChart" width="900" height="380"></canvas><p class="small">藍線＝帳戶權益（起始資金＋已實現＋未實現），灰線＝買入持有對照（白名單等權）。</p></div>
+<div class="card"><h3>價格與進出場 plot-dataframe（子集）</h3>
+<label class="f"><span>顯示交易對</span><select id="chartPair"></select></label>
+<canvas id="priceChart" width="900" height="380"></canvas><p class="small">綠▲進場、紅▼出場；指標線依策略（EMA 快慢線／布林上下軌）。RSI／MACD 策略只畫價格與標記。</p></div>
+</div>
+<h3>各交易對績效 performance（原版 /performance 型態）</h3>
+<div class="tblwrap"><table id="pairTable"></table></div>
+<h3>出場原因統計（exit reason）</h3>
+<div class="tblwrap"><table id="reasonTable"></table></div>
+<h3>交易明細 trades</h3>
+<div class="row"><button id="dlTrades">下載交易明細 CSV</button><span class="small" id="tradeCount"></span></div>
+<div class="tblwrap" style="max-height:420px;overflow:auto"><table id="tradeTable"></table></div>
+<p class="small">指標算法說明（子集近似，非原版逐行公式）：Sharpe／Sortino 以每筆交易報酬率計算（未年化）；Calmar＝總報酬% ÷ 最大回撤%；SQN＝平均報酬÷報酬標準差×√交易數；Profit factor＝總獲利÷總虧損絕對值；Expectancy＝每筆平均獲利 USDT。原版以日報酬等口徑計算，數字不會與原版一致——本站重點是讓你操作流程與參數影響。</p>
+
+<h2 id="hyperopt">③ Hyperopt 參數最佳化（子集：網格搜尋，非原版 Optuna 機器學習）</h2>
+<p class="small">原版 hyperopt 用 Optuna 在參數空間搜尋、最小化 loss function（OnlyProfit／Sharpe／Sortino／Calmar／MaxDrawDown 等）。本站子集：對「進場門檻 × 停損 × minimal_roi(0)」做網格搜尋，每組跑一次完整回測，依所選 loss 排序。注意：最佳化過的參數容易過擬合（overfit），原版文件也要求用相同設定回測驗證。</p>
+<div class="card">
+<label class="f"><span>loss function 目標</span><select id="lossFn"><option value="profit">OnlyProfitHyperOptLoss（只看獲利）</option><option value="sharpe">SharpeHyperOptLoss</option><option value="calmar">CalmarHyperOptLoss</option><option value="maxdd">MaxDrawDownHyperOptLoss（回撤最小）</option></select></label>
+<div class="row"><button class="primary" id="hyperBtn">▶ 執行 hyperopt 子集（27 組）</button><span class="small" id="hyperMsg"></span></div>
+<div class="tblwrap"><table id="hyperTable"></table></div>
+</div>
+
+<h2 id="dryrun">④ Dry-Run 紙上模擬（不下真單、不連帳戶）</h2>
+<p class="small">原版 dry-run：機器人照常跑策略、模擬成交，但不動真錢。本站子集：用同一套策略與參數，逐根播放示範 K 線（可加速），即時顯示持倉、餘額與日誌；狀態存在瀏覽器 localStorage（對應原版 sqlite persistence 的子集）。<b>這裡沒有、也不會有真實下單功能。</b></p>
+<div class="card">
+<div class="row">
+<button class="primary" id="dryStart">▶ /start 啟動 dry-run</button>
+<button id="dryStop">■ /stop 停止</button>
+<button id="dryStopEntry">/stopentry 停止新進場</button>
+<button id="dryForceExit">/forceexit all 強制平倉</button>
+<button id="dryReset">重置模擬帳戶</button>
+<label>播放速度 <select id="drySpeed"><option value="900">慢</option><option value="350" selected>中</option><option value="90">快</option></select></label>
+</div>
+<div class="metrics" id="dryMetrics"></div>
+<h3>目前持倉 open trades</h3>
+<div class="tblwrap"><table id="dryOpen"></table></div>
+<h3>機器人日誌 log</h3>
+<div class="log" id="dryLog"></div>
+</div>
+
+<h2 id="telegram">⑤ Telegram 控制（mock：本站模擬指令回覆，不連 Telegram）</h2>
+<p class="small">原版可用 Telegram 指令管理機器人。下方輸入原版指令，會依本站 dry-run／回測狀態回覆（mock）。支援：/start /stop /stopentry /status /profit /performance /balance /daily /forceexit all /version /help</p>
+<div class="card">
+<div class="row"><input type="text" id="tgInput" value="/status" style="flex:1;min-width:200px" aria-label="Telegram 指令"><button class="primary" id="tgSend">送出指令</button></div>
+<div class="cmdgrid" id="tgBtns"></div>
+<pre id="tgOut">（尚未送出）</pre>
+</div>
+
+<h2 id="config">⑥ 設定檔與策略檔產生（new-config / new-strategy 子集，僅產生文字不執行）</h2>
+<div class="grid2">
+<div class="card"><h3>config.json（依目前參數）</h3><div class="row"><button id="dlConfig">下載 config.json</button><button id="copyConfig">複製</button></div><pre id="configOut"></pre></div>
+<div class="card"><h3>策略檔骨架（Python，依目前參數）</h3><div class="row"><button id="dlStrategy">下載 strategy.py</button><button id="copyStrategy">複製</button></div><pre id="strategyOut"></pre></div>
+</div>
+<p class="small">產生的檔案是給你看懂原版設定長相用的骨架，未經原版驗證、本站不執行它；真要用請對照原版文件並先 dry-run。設定檔裡故意不放任何交易所金鑰欄位值。</p>
+
+<h2 id="cli">⑦ Bot CLI 指令盤點（README Basic Usage 全表）</h2>
+<p class="small">點任一指令看它在原版做什麼、本站做到哪一級；list-* 類會直接給 mock 輸出。</p>
+<div class="card"><div class="cmdgrid" id="cliBtns"></div><pre id="cliOut">（點上方指令）</pre></div>
+
+<h2 id="coverage">⑧ 覆蓋清單（照原版 README／文件盤點編號，逐項標明）</h2>
+<p class="small"><span class="st stA">A 真能操作</span> 本站真的算給你看　<span class="st stB">B 子集</span> 只做其中一部分　<span class="st stC">C mock</span> 模擬回覆／清單　<span class="st stD">D blocked</span> 本站不做（原因寫明）。覆蓋率兩種口徑都給，不灌水。</p>
+<div class="metrics" id="covMetrics"></div>
+<div class="tblwrap" style="max-height:560px;overflow:auto"><table id="covTable"></table></div>
+
+<details><summary>資料來源與查證紀錄</summary>
+<p class="small">2026-12-31 查證：GitHub freqtrade/freqtrade（58,580 星、GPL-3.0、README Features 與 Bot commands／Telegram RPC 全表、支援交易所清單）；freqtrade.io 文件（strategy customization／101：populate_indicators、entry/exit、minimal_roi、stoploss、trailing；configuration：max_open_trades、stake_amount、dry_run、dry_run_wallet 預設 1000、pair_whitelist/blacklist；hyperopt loss functions；plugins protections 四種）。未安裝、未執行原版；未推 GitHub。本站示範 K 線為種子亂數合成，不代表任何真實行情，回測獲利不代表未來績效。</p></details>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const PAIRS=[{s:"BTC/USDT",base:97000,vol:.006,drift:.0004},{s:"ETH/USDT",base:3400,vol:.008,drift:.0003},{s:"SOL/USDT",base:210,vol:.012,drift:.0002},{s:"DOGE/USDT",base:.32,vol:.016,drift:0},{s:"XRP/USDT",base:2.4,vol:.011,drift:.0001}];
+const TFMIN={"5m":5,"15m":15,"1h":60,"4h":240,"1d":1440};
+let csvData=null,lastResult=null,lastParams=null;
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function genData(p){
+  if(csvData)return[{pair:"CSV/USDT（上傳）",candles:csvData}];
+  const pairs=activePairs(p);const out=[];
+  for(const pr of pairs){
+    const r=rng(hashStr(pr.s+p.timeframe)+p.seed*7919);let price=pr.base*(0.82+r()*0.2);const candles=[];let regime=0,regLeft=0;
+    const tfScale=Math.sqrt(TFMIN[p.timeframe]/60);
+    for(let i=0;i<p.n;i++){
+      if(regLeft--<=0){regime=(r()-0.46)*0.0035;regLeft=40+Math.floor(r()*90)}
+      const open=price;const shock=(r()+r()+r()-1.5)/1.5;
+      const close=open*Math.exp(pr.drift*tfScale+regime*tfScale+shock*pr.vol*tfScale*1.7);
+      const high=Math.max(open,close)*(1+r()*pr.vol*tfScale*.7);
+      const low=Math.min(open,close)*(1-r()*pr.vol*tfScale*.7);
+      candles.push({t:i,open,high,low,close,vol:100+r()*900*(1+Math.abs(shock))});price=close;
+    }
+    out.push({pair:pr.s,candles});
+  }
+  return out;
+}
+function activePairs(p){
+  let list=PAIRS.filter(pr=>p.whitelist.includes(pr.s)&&pr.s!==p.blacklist);
+  list=[...list].sort((a,b)=>hashStr(b.s+p.seed)%1000-hashStr(a.s+p.seed)%1000).slice(0,Math.max(1,p.pairTopN));
+  return list;
+}
+function emaArr(vals,period){const k=2/(period+1),out=new Array(vals.length).fill(null);let e=null;vals.forEach((v,i)=>{e=e===null?v:v*k+e*(1-k);if(i>=period-1)out[i]=e});return out}
+function rsiArr(vals,period){const out=new Array(vals.length).fill(null);let g=0,l=0;for(let i=1;i<vals.length;i++){const d=vals[i]-vals[i-1];if(i<=period){g+=Math.max(d,0)/period;l+=Math.max(-d,0)/period;if(i===period)out[i]=l===0?100:100-100/(1+g/l)}else{g=(g*(period-1)+Math.max(d,0))/period;l=(l*(period-1)+Math.max(-d,0))/period;out[i]=l===0?100:100-100/(1+g/l)}}return out}
+function indicators(candles,p){
+  const closes=candles.map(c=>c.close);
+  const emaF=emaArr(closes,p.emaFast),emaS=emaArr(closes,p.emaSlow);
+  const macdLine=closes.map((_,i)=>(emaF[i]!=null&&emaS[i]!=null)?emaF[i]-emaS[i]:null);
+  const macdVals=macdLine.map(v=>v??0);const sig=emaArr(macdVals,9);
+  const hist=macdLine.map((v,i)=>(v!=null&&sig[i]!=null)?v-sig[i]:null);
+  const bbU=[],bbL=[],bbM=[];
+  closes.forEach((_,i)=>{if(i<p.bbPeriod-1){bbU.push(null);bbL.push(null);bbM.push(null)}else{const w=closes.slice(i-p.bbPeriod+1,i+1);const m=w.reduce((a,b)=>a+b,0)/w.length;const sd=Math.sqrt(w.reduce((a,b)=>a+(b-m)**2,0)/w.length);bbM.push(m);bbU.push(m+p.bbDev*sd);bbL.push(m-p.bbDev*sd)}});
+  return{closes,rsi:rsiArr(closes,p.rsiPeriod),emaF,emaS,hist,bbU,bbL,bbM};
+}
+function signals(ind,p){
+  const n=ind.closes.length,entry=new Array(n).fill(false),exit=new Array(n).fill(false);
+  for(let i=1;i<n;i++){
+    if(p.strategy==="rsi"){if(ind.rsi[i]!=null&&ind.rsi[i-1]!=null){entry[i]=ind.rsi[i-1]>=p.rsiBuy&&ind.rsi[i]<p.rsiBuy;exit[i]=ind.rsi[i-1]<=p.rsiSell&&ind.rsi[i]>p.rsiSell}}
+    else if(p.strategy==="ema"){if(ind.emaF[i]!=null&&ind.emaS[i]!=null&&ind.emaF[i-1]!=null&&ind.emaS[i-1]!=null){entry[i]=ind.emaF[i-1]<=ind.emaS[i-1]&&ind.emaF[i]>ind.emaS[i];exit[i]=ind.emaF[i-1]>=ind.emaS[i-1]&&ind.emaF[i]<ind.emaS[i]}}
+    else if(p.strategy==="macd"){if(ind.hist[i]!=null&&ind.hist[i-1]!=null){entry[i]=ind.hist[i-1]<=0&&ind.hist[i]>0;exit[i]=ind.hist[i-1]>=0&&ind.hist[i]<0}}
+    else{if(ind.bbL[i]!=null&&ind.bbM[i]!=null){entry[i]=ind.closes[i-1]>=ind.bbL[i-1]&&ind.closes[i]<ind.bbL[i];exit[i]=ind.closes[i-1]<=ind.bbM[i-1]&&ind.closes[i]>ind.bbM[i]}}
+  }
+  return{entry,exit};
+}
+function readParams(over){
+  const p={whitelist:[...document.querySelectorAll("#pairChecks input:checked")].map(x=>x.value),
+    blacklist:$("blacklist").value,pairTopN:+$("pairTopN").value,timeframe:$("timeframe").value,n:+$("nCandles").value,seed:+$("seed").value,
+    strategy:$("strategy").value,rsiPeriod:+$("rsiPeriod").value,rsiBuy:+$("rsiBuy").value,rsiSell:+$("rsiSell").value,
+    emaFast:+$("emaFast").value,emaSlow:+$("emaSlow").value,bbPeriod:+$("bbPeriod").value,bbDev:+$("bbDev").value,
+    wallet:+$("wallet").value,stake:+$("stake").value,maxOpen:+$("maxOpen").value,fee:+$("fee").value/100,slip:+$("slip").value/100,
+    stoploss:+$("stoploss").value/100,roi:[[0,+$("roi0").value/100],[60,+$("roi60").value/100],[240,+$("roi240").value/100]],
+    trailing:$("trailing").checked,trailPos:+$("trailPos").value/100,trailOff:+$("trailOff").value/100,fx:+$("fx").value,
+    protCool:$("protCool").checked,coolN:+$("coolN").value,protGuard:$("protGuard").checked,guardN:+$("guardN").value,
+    protDD:$("protDD").checked,ddN:+$("ddN").value/100,protLow:$("protLow").checked};
+  return Object.assign(p,over||{});
+}
+function roiAt(p,minutes){let v=p.roi[0][1];for(const[m,r]of p.roi)if(minutes>=m)v=r;return v}
+function runBacktest(p){
+  const data=genData(p);const tfMin=TFMIN[p.timeframe];
+  const series=data.map(d=>{const ind=indicators(d.candles,p);return{...d,ind,sig:signals(ind,p)}});
+  const n=Math.min(...series.map(s=>s.candles.length));
+  let realized=0;const trades=[],open=new Map(),equity=[];
+  const cooldownUntil={},pairStats={},lockedPairs=new Set();
+  let guardCount=0,guardLockUntil=-1,ddLocked=false,peakEquity=p.wallet,blockedProt=0,blockedSlots=0,seq=0;
+  const closeTrade=(tr,i,price,reason)=>{
+    const r=(price*(1-p.fee-p.slip))/(tr.entry*(1+p.fee+p.slip))-1;
+    tr.exitIdx=i;tr.exit=price;tr.reason=reason;tr.ratio=r;tr.profit=tr.stake*r;tr.durMin=(i-tr.entryIdx)*tfMin;
+    realized+=tr.profit;trades.push(tr);open.delete(tr.pair);
+    if(p.protCool)cooldownUntil[tr.pair]=i+p.coolN;
+    const st=pairStats[tr.pair]=pairStats[tr.pair]||{n:0,sum:0};st.n++;st.sum+=r;
+    if(p.protLow&&st.n>=3&&st.sum<0)lockedPairs.add(tr.pair);
+    if(reason==="stoploss"&&p.protGuard){guardCount++;if(guardCount>=p.guardN){guardLockUntil=i+24;guardCount=0}}
+  };
+  for(let i=1;i<n;i++){
+    for(const s of series){
+      const tr=open.get(s.pair);if(!tr)continue;const c=s.candles[i];
+      if(s.sig.exit[i-1]){closeTrade(tr,i,c.open,"exit_signal");continue}
+      const minutes=(i-tr.entryIdx)*tfMin;
+      tr.peak=Math.max(tr.peak,c.high);
+      let stopPrice=tr.entry*(1-p.stoploss);
+      if(p.trailing&&tr.peak/tr.entry-1>=p.trailOff)stopPrice=Math.max(stopPrice,tr.peak*(1-p.trailPos));
+      if(c.low<=stopPrice){closeTrade(tr,i,stopPrice,(p.trailing&&stopPrice>tr.entry*(1-p.stoploss))?"trailing_stop_loss":"stoploss");continue}
+      const roi=roiAt(p,minutes);
+      if(roi>0&&c.high>=tr.entry*(1+roi)){closeTrade(tr,i,tr.entry*(1+roi),"roi");continue}
+    }
+    for(const s of series){
+      if(!s.sig.entry[i-1]||open.has(s.pair))continue;
+      if(open.size>=p.maxOpen){blockedSlots++;continue}
+      if((cooldownUntil[s.pair]||0)>i||i<guardLockUntil||ddLocked||lockedPairs.has(s.pair)){blockedProt++;continue}
+      const c=s.candles[i];
+      open.set(s.pair,{id:++seq,pair:s.pair,entryIdx:i,entry:c.open,stake:p.stake,peak:c.open});
+    }
+    let unreal=0;for(const tr of open.values()){const s=series.find(x=>x.pair===tr.pair);unreal+=tr.stake*(s.candles[i].close/tr.entry-1)}
+    const eq=p.wallet+realized+unreal;equity.push(eq);peakEquity=Math.max(peakEquity,eq);
+    if(p.protDD&&peakEquity>0&&(peakEquity-eq)/peakEquity>=p.ddN)ddLocked=true;
+  }
+  for(const tr of[...open.values()]){const s=series.find(x=>x.pair===tr.pair);closeTrade(tr,n-1,s.candles[n-1].close,"force_exit_end")}
+  trades.sort((a,b)=>a.exitIdx-b.exitIdx);
+  const m=metrics(p,trades,equity,series,n);
+  return{series,trades,equity,metrics:m,blockedProt,blockedSlots,n};
+}
+function metrics(p,trades,equity,series,n){
+  const wins=trades.filter(t=>t.profit>0),losses=trades.filter(t=>t.profit<=0);
+  const profit=trades.reduce((a,t)=>a+t.profit,0);
+  const grossW=wins.reduce((a,t)=>a+t.profit,0),grossL=Math.abs(losses.reduce((a,t)=>a+t.profit,0));
+  const rets=trades.map(t=>t.ratio);const avg=rets.length?rets.reduce((a,b)=>a+b,0)/rets.length:0;
+  const sd=rets.length>1?Math.sqrt(rets.reduce((a,b)=>a+(b-avg)**2,0)/(rets.length-1)):0;
+  const downside=rets.filter(r=>r<0);const dsd=downside.length?Math.sqrt(downside.reduce((a,b)=>a+b*b,0)/downside.length):0;
+  let peak=-Infinity,maxDD=0,maxDDabs=0;for(const e of equity){peak=Math.max(peak,e);maxDDabs=Math.max(maxDDabs,peak-e);if(peak>0)maxDD=Math.max(maxDD,(peak-e)/peak)}
+  const sorted=[...rets].sort((a,b)=>a-b);const median=sorted.length?sorted[Math.floor(sorted.length/2)]:0;
+  const mkt=series.length?series.reduce((a,s)=>a+(s.candles[n-1].close/s.candles[0].close-1),0)/series.length:0;
+  return{profit,final:p.wallet+profit,ret:p.wallet?profit/p.wallet:0,n:trades.length,wins:wins.length,losses:losses.length,
+    winrate:trades.length?wins.length/trades.length:0,avg,median,pf:grossL>0?grossW/grossL:(grossW>0?Infinity:0),
+    expectancy:trades.length?profit/trades.length:0,sharpe:sd>0?avg/sd:0,sortino:dsd>0?avg/dsd:0,
+    calmar:maxDD>0?(profit/p.wallet)/maxDD:0,sqn:sd>0?avg/sd*Math.sqrt(trades.length):0,maxDD,maxDDabs,
+    best:trades.length?Math.max(...trades.map(t=>t.profit)):0,worst:trades.length?Math.min(...trades.map(t=>t.profit)):0,
+    avgDur:trades.length?trades.reduce((a,t)=>a+t.durMin,0)/trades.length:0,mkt};
+}
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}):"∞";
+const pct=v=>(v>=0?"+":"")+(v*100).toFixed(2)+"%";
+const cls=v=>v>=0?"pos":"neg";
+const REASON={exit_signal:"出場訊號 exit_signal",stoploss:"停損 stoploss",trailing_stop_loss:"移動停損 trailing",roi:"達標停利 roi",force_exit_end:"回測結束平倉",forceexit:"強制平倉 forceexit"};
+</script>
+<script>
+function drawLine(cv,seriesList,markers){
+  const ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  const all=seriesList.flatMap(s=>s.data.filter(v=>v!=null));if(!all.length)return;
+  let mn=Math.min(...all),mx=Math.max(...all);if(mn===mx){mn*=.99;mx*=1.01}
+  const pad=28,X=i=>pad+(W-pad*2)*i/(Math.max(...seriesList.map(s=>s.data.length))-1),Y=v=>H-pad-(H-pad*2)*(v-mn)/(mx-mn);
+  ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue("--line");ctx.beginPath();ctx.moveTo(pad,Y(mn));ctx.lineTo(W-pad,Y(mn));ctx.stroke();
+  ctx.fillStyle=getComputedStyle(document.body).getPropertyValue("--mut");ctx.font="20px sans-serif";
+  ctx.fillText(fmt(mx,mx<10?3:0),2,22);ctx.fillText(fmt(mn,mn<10?3:0),2,H-6);
+  for(const s of seriesList){ctx.strokeStyle=s.color;ctx.lineWidth=s.w||2;ctx.beginPath();let started=false;
+    s.data.forEach((v,i)=>{if(v==null)return;if(!started){ctx.moveTo(X(i),Y(v));started=true}else ctx.lineTo(X(i),Y(v))});ctx.stroke()}
+  if(markers)for(const mk of markers){ctx.fillStyle=mk.color;ctx.beginPath();const x=X(mk.i),y=Y(mk.v);
+    if(mk.up){ctx.moveTo(x,y-12);ctx.lineTo(x-7,y+2);ctx.lineTo(x+7,y+2)}else{ctx.moveTo(x,y+12);ctx.lineTo(x-7,y-2);ctx.lineTo(x+7,y-2)}ctx.closePath();ctx.fill()}
+}
+function render(){
+  const p=readParams();lastParams=p;
+  if(!csvData&&!activePairs(p).length){$("runMsg").textContent="白名單被黑名單／排序全排除，請至少留一對。";return}
+  const t0=performance.now();const res=runBacktest(p);lastResult=res;const m=res.metrics;
+  $("runMsg").textContent=`已跑完：${res.series.map(s=>s.pair).join("、")}，每對 ${res.n} 根 ${p.timeframe} K 線，耗時 ${Math.round(performance.now()-t0)} ms。保護機制擋下進場 ${res.blockedProt} 次、持倉額滿擋下 ${res.blockedSlots} 次。`;
+  $("dataNote").textContent=csvData?`數據：你上傳的 CSV（${csvData.length} 根），本站只在本機瀏覽器計算。`:`數據：示範數據 demo（種子 ${p.seed} 合成 K 線，非真實行情、非交易所下載）。換種子或上傳 CSV 可換數據。`;
+  const cards=[["總獲利 total profit",`${fmt(m.profit)} USDT`,cls(m.profit)],["法幣顯示（手填匯率）",`${fmt(m.profit*p.fx,0)} TWD`,cls(m.profit)],
+   ["總報酬 total return",pct(m.ret),cls(m.ret)],["最終餘額 final balance",`${fmt(m.final)} USDT`,""],
+   ["交易筆數 trades",`${m.n}（勝 ${m.wins}／敗 ${m.losses}）`,""],["勝率 winrate",pct(m.winrate).replace("+",""),""],
+   ["平均／中位每筆報酬",`${pct(m.avg)} / ${pct(m.median)}`,cls(m.avg)],["Profit factor",fmt(m.pf,3),m.pf>=1?"pos":"neg"],
+   ["Expectancy 每筆期望",`${fmt(m.expectancy)} USDT`,cls(m.expectancy)],["Sharpe（子集近似）",fmt(m.sharpe,3),cls(m.sharpe)],
+   ["Sortino（子集近似）",fmt(m.sortino,3),cls(m.sortino)],["Calmar（子集近似）",fmt(m.calmar,3),cls(m.calmar)],
+   ["SQN",fmt(m.sqn,3),cls(m.sqn)],["最大回撤 max drawdown",`${pct(-m.maxDD)}（${fmt(m.maxDDabs)} USDT）`,"neg"],
+   ["最佳／最差單筆",`${fmt(m.best)} / ${fmt(m.worst)} USDT`,""],["平均持倉時間",m.avgDur>=1440?fmt(m.avgDur/1440,1)+" 天":fmt(m.avgDur/60,1)+" 小時",""],
+   ["買入持有對照 market change",pct(m.mkt),cls(m.mkt)]];
+  $("metrics").innerHTML=cards.map(c=>`<div class="metric"><div class="k">${c[0]}</div><div class="v ${c[2]}">${c[1]}</div></div>`).join("");
+  const bh=res.series[0]?res.equity.map((_,i)=>p.wallet*(1+res.series.reduce((a,s)=>a+(s.candles[Math.min(i+1,res.n-1)].close/s.candles[0].close-1),0)/res.series.length)):[];
+  drawLine($("equityChart"),[{data:bh,color:"#98a2b3",w:1.5},{data:res.equity,color:"#175cd3",w:2.5}]);
+  const cp=$("chartPair");const cur=cp.value;
+  cp.innerHTML=res.series.map(s=>`<option>${s.pair}</option>`).join("");if([...cp.options].some(o=>o.value===cur))cp.value=cur;
+  drawPrice(p,res);
+  const byPair={};for(const s of res.series)byPair[s.pair]={n:0,profit:0,wins:0};
+  for(const t of res.trades){const b=byPair[t.pair];b.n++;b.profit+=t.profit;if(t.profit>0)b.wins++}
+  $("pairTable").innerHTML="<tr><th>交易對 pair</th><th>筆數</th><th>勝率</th><th>獲利 USDT</th><th>相對起始資金</th></tr>"+
+    Object.entries(byPair).map(([k,b])=>`<tr><td>${k}</td><td>${b.n}</td><td>${b.n?fmt(b.wins/b.n*100,1):"0.0"}%</td><td class="${cls(b.profit)}">${fmt(b.profit)}</td><td class="${cls(b.profit)}">${pct(b.profit/p.wallet)}</td></tr>`).join("");
+  const byReason={};for(const t of res.trades){const b=byReason[t.reason]=byReason[t.reason]||{n:0,profit:0};b.n++;b.profit+=t.profit}
+  $("reasonTable").innerHTML="<tr><th>出場原因 exit reason</th><th>筆數</th><th>獲利 USDT</th></tr>"+
+    Object.entries(byReason).map(([k,b])=>`<tr><td>${REASON[k]||k}</td><td>${b.n}</td><td class="${cls(b.profit)}">${fmt(b.profit)}</td></tr>`).join("")||"<tr><td>無交易</td><td>0</td><td>0</td></tr>";
+  $("tradeCount").textContent=`共 ${res.trades.length} 筆（表格全列，可捲動）`;
+  $("tradeTable").innerHTML="<tr><th>#</th><th>交易對</th><th>進場根</th><th>進場價</th><th>出場根</th><th>出場價</th><th>投入</th><th>報酬率</th><th>獲利 USDT</th><th>出場原因</th></tr>"+
+    res.trades.map(t=>`<tr><td>${t.id}</td><td>${t.pair}</td><td>${t.entryIdx}</td><td>${fmt(t.entry,t.entry<10?4:2)}</td><td>${t.exitIdx}</td><td>${fmt(t.exit,t.exit<10?4:2)}</td><td>${fmt(t.stake,0)}</td><td class="${cls(t.ratio)}">${pct(t.ratio)}</td><td class="${cls(t.profit)}">${fmt(t.profit)}</td><td>${REASON[t.reason]||t.reason}</td></tr>`).join("");
+  renderConfig(p);updatePairlistOut(p);
+}
+function drawPrice(p,res){
+  const s=res.series.find(x=>x.pair===$("chartPair").value)||res.series[0];if(!s)return;
+  const lines=[{data:s.ind.closes,color:"#175cd3",w:2}];
+  if(p.strategy==="ema"||p.strategy==="macd"){lines.push({data:s.ind.emaF,color:"#12805c",w:1.5},{data:s.ind.emaS,color:"#d92d20",w:1.5})}
+  if(p.strategy==="bb"){lines.push({data:s.ind.bbU,color:"#98a2b3",w:1.2},{data:s.ind.bbL,color:"#98a2b3",w:1.2},{data:s.ind.bbM,color:"#b54708",w:1.2})}
+  const markers=[];for(const t of res.trades.filter(t=>t.pair===s.pair)){markers.push({i:t.entryIdx,v:t.entry,color:"#12805c",up:true});markers.push({i:t.exitIdx,v:t.exit,color:"#d92d20",up:false})}
+  drawLine($("priceChart"),lines,markers);
+}
+function updatePairlistOut(p){
+  const list=csvData?["CSV/USDT（上傳）"]:activePairs(p).map(x=>x.s);
+  $("pairlistOut").textContent="test-pairlist 結果（子集）："+(list.join("、")||"（空）")+"。原版另有 VolumePairList 等動態篩選與 PriceFilter 等過濾器，本站只做成交量排序取前 N 的示範排序。";
+}
+function renderConfig(p){
+  const pairs=csvData?["CSV/USDT"]:activePairs(p).map(x=>x.s);
+  const cfg={max_open_trades:p.maxOpen,stake_currency:"USDT",stake_amount:p.stake,tradable_balance_ratio:0.99,
+    timeframe:p.timeframe,dry_run:true,dry_run_wallet:p.wallet,cancel_open_orders_on_exit:false,
+    minimal_roi:Object.fromEntries(p.roi.map(([m,r])=>[String(m),+r.toFixed(4)])),stoploss:-p.stoploss,
+    trailing_stop:p.trailing,trailing_stop_positive:p.trailPos,trailing_stop_positive_offset:p.trailOff,
+    exchange:{name:"binance",pair_whitelist:pairs,pair_blacklist:p.blacklist?[p.blacklist]:[]},
+    pairlists:[{method:"StaticPairList"}],telegram:{enabled:false},api_server:{enabled:false}};
+  $("configOut").textContent=JSON.stringify(cfg,null,2);
+  const stratName={rsi:"RsiStrategy",ema:"EmaCrossStrategy",macd:"MacdStrategy",bb:"BollingerStrategy"}[p.strategy];
+  const ind={rsi:`dataframe['rsi'] = ta.RSI(dataframe, timeperiod=${p.rsiPeriod})`,
+    ema:`dataframe['ema_fast'] = ta.EMA(dataframe, timeperiod=${p.emaFast})\n        dataframe['ema_slow'] = ta.EMA(dataframe, timeperiod=${p.emaSlow})`,
+    macd:`macd = ta.MACD(dataframe, fastperiod=${p.emaFast}, slowperiod=${p.emaSlow})\n        dataframe['macdhist'] = macd['macdhist']`,
+    bb:`bollinger = qtpylib.bollinger_bands(dataframe['close'], window=${p.bbPeriod}, stds=${p.bbDev})\n        dataframe['bb_lowerband'] = bollinger['lower']\n        dataframe['bb_middleband'] = bollinger['mid']`}[p.strategy];
+  const entry={rsi:`(dataframe['rsi'] < ${p.rsiBuy})`,ema:`(dataframe['ema_fast'] > dataframe['ema_slow'])`,macd:`(dataframe['macdhist'] > 0)`,bb:`(dataframe['close'] < dataframe['bb_lowerband'])`}[p.strategy];
+  const exit={rsi:`(dataframe['rsi'] > ${p.rsiSell})`,ema:`(dataframe['ema_fast'] < dataframe['ema_slow'])`,macd:`(dataframe['macdhist'] < 0)`,bb:`(dataframe['close'] > dataframe['bb_middleband'])`}[p.strategy];
+  $("strategyOut").textContent=
+`# 依原版文件骨架產生（本站未執行、未驗證；真要用請對照 freqtrade.io 文件並先 dry-run）
+from freqtrade.strategy import IStrategy
+from pandas import DataFrame
+import talib.abstract as ta
+import freqtrade.vendor.qtpylib.indicators as qtpylib
+
+class ${stratName}(IStrategy):
+    INTERFACE_VERSION = 3
+    timeframe = '${p.timeframe}'
+    stoploss = ${(-p.stoploss).toFixed(3)}
+    minimal_roi = ${JSON.stringify(cfg.minimal_roi)}
+    trailing_stop = ${p.trailing?"True":"False"}
+    trailing_stop_positive = ${p.trailPos}
+    trailing_stop_positive_offset = ${p.trailOff}
+
+    def populate_indicators(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        ${ind}
+        return dataframe
+
+    def populate_entry_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        dataframe.loc[${entry}, 'enter_long'] = 1
+        return dataframe
+
+    def populate_exit_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        dataframe.loc[${exit}, 'exit_long'] = 1
+        return dataframe`;
+}
+function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+</script>
+<script>
+$("hyperBtn").onclick=()=>{
+  const base=readParams();const loss=$("lossFn").value;
+  const aVals=base.strategy==="rsi"?[20,30,40]:base.strategy==="bb"?[1.5,2,2.5]:[5,9,14];
+  const aName=base.strategy==="rsi"?"RSI進場門檻":base.strategy==="bb"?"布林標準差":"EMA快線";
+  const rows=[];
+  for(const a of aVals)for(const sl of[5,10,15])for(const roi of[2,4,8]){
+    const over={stoploss:sl/100,roi:[[0,roi/100],[60,roi/200],[240,roi/400]]};
+    if(base.strategy==="rsi")over.rsiBuy=a;else if(base.strategy==="bb")over.bbDev=a;else over.emaFast=a;
+    const r=runBacktest(readParams(over));const m=r.metrics;
+    const score=loss==="profit"?m.profit:loss==="sharpe"?m.sharpe:loss==="calmar"?m.calmar:-m.maxDD;
+    rows.push({a,sl,roi,m,score});
+  }
+  rows.sort((x,y)=>y.score-x.score);
+  $("hyperMsg").textContent=`跑完 ${rows.length} 組（hyperopt-list 子集）。第一名可按「套用」寫回參數並重跑回測驗證——注意過擬合風險。`;
+  $("hyperTable").innerHTML=`<tr><th>排名</th><th>${aName}</th><th>stoploss</th><th>minimal_roi(0)</th><th>獲利 USDT</th><th>筆數</th><th>勝率</th><th>Sharpe</th><th>最大回撤</th><th></th></tr>`+
+   rows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${r.a}</td><td>-${r.sl}%</td><td>${r.roi}%</td><td class="${cls(r.m.profit)}">${fmt(r.m.profit)}</td><td>${r.m.n}</td><td>${fmt(r.m.winrate*100,1)}%</td><td>${fmt(r.m.sharpe,3)}</td><td>${pct(-r.m.maxDD)}</td><td><button data-apply="${r.a}|${r.sl}|${r.roi}">套用</button></td></tr>`).join("");
+  document.querySelectorAll("[data-apply]").forEach(b=>b.onclick=()=>{
+    const[a,sl,roi]=b.dataset.apply.split("|").map(Number);
+    if(base.strategy==="rsi"){$("rsiBuy").value=a;$("rsiBuyV").textContent=a}
+    else if(base.strategy==="bb")$("bbDev").value=a;else $("emaFast").value=a;
+    $("stoploss").value=sl;$("stoplossV").textContent="-"+sl+"%";$("roi0").value=roi;$("roi60").value=roi/2;$("roi240").value=roi/4;
+    render();document.getElementById("results").scrollIntoView({behavior:"smooth"});
+  });
+};
+/* ---- Dry-run ---- */
+let dry=null,dryTimer=null;
+function dryInit(){
+  const p=readParams();const data=genData({...p,n:Math.max(p.n,900)});
+  const series=data.map(d=>{const ind=indicators(d.candles,p);return{...d,ind,sig:signals(ind,p)}});
+  dry={p,series,i:60,open:[],closed:[],realized:0,running:false,stopEntry:false,seq:0,log:[]};
+  dryLog(`dry-run 模擬帳戶建立：起始 ${p.wallet} USDT，每筆 ${p.stake}，最多 ${p.maxOpen} 倉。紙上模擬，不下真單。`);
+  dryRender();
+}
+function dryLog(s){if(!dry)return;dry.log.push(`[${dry.i}] ${s}`);if(dry.log.length>200)dry.log.shift();
+  const el=$("dryLog");el.textContent=dry.log.join("\n");el.scrollTop=el.scrollHeight}
+function dryEquity(){let u=0;for(const tr of dry.open){const s=dry.series.find(x=>x.pair===tr.pair);u+=tr.stake*(s.candles[Math.min(dry.i,s.candles.length-1)].close/tr.entry-1)}return dry.p.wallet+dry.realized+u}
+function dryStep(){
+  const p=dry.p,tfMin=TFMIN[p.timeframe];dry.i++;
+  if(dry.i>=Math.min(...dry.series.map(s=>s.candles.length))-1){dryStop();dryLog("示範 K 線播完，dry-run 停止。可重置或換種子再跑。");return}
+  for(const tr of[...dry.open]){
+    const s=dry.series.find(x=>x.pair===tr.pair),c=s.candles[dry.i];
+    let exitPrice=null,reason=null;
+    if(s.sig.exit[dry.i-1]){exitPrice=c.open;reason="exit_signal"}
+    else{tr.peak=Math.max(tr.peak,c.high);let stop=tr.entry*(1-p.stoploss);
+      if(p.trailing&&tr.peak/tr.entry-1>=p.trailOff)stop=Math.max(stop,tr.peak*(1-p.trailPos));
+      const roi=roiAt(p,(dry.i-tr.entryIdx)*tfMin);
+      if(c.low<=stop){exitPrice=stop;reason="stoploss"}else if(roi>0&&c.high>=tr.entry*(1+roi)){exitPrice=tr.entry*(1+roi);reason="roi"}}
+    if(exitPrice!=null){const r=(exitPrice*(1-p.fee-p.slip))/(tr.entry*(1+p.fee+p.slip))-1;const profit=tr.stake*r;
+      dry.realized+=profit;dry.closed.push({...tr,exit:exitPrice,exitIdx:dry.i,profit,ratio:r,reason});
+      dry.open=dry.open.filter(x=>x!==tr);
+      dryLog(`出場 ${tr.pair} @ ${fmt(exitPrice,exitPrice<10?4:2)}（${REASON[reason]}）獲利 ${fmt(profit)} USDT`)}
+  }
+  if(!dry.stopEntry)for(const s of dry.series){
+    if(s.sig.entry[dry.i-1]&&!dry.open.some(x=>x.pair===s.pair)&&dry.open.length<p.maxOpen){
+      const c=s.candles[dry.i];const tr={id:++dry.seq,pair:s.pair,entryIdx:dry.i,entry:c.open,stake:p.stake,peak:c.open};
+      dry.open.push(tr);dryLog(`進場 ${tr.pair} @ ${fmt(c.open,c.open<10?4:2)}，投入 ${p.stake} USDT（模擬）`);
+    }
+  }
+  dryRender();saveDry();
+}
+function dryRender(){
+  if(!dry)return;const eq=dryEquity();
+  const cards=[["狀態",dry.running?(dry.stopEntry?"運行中（停止新進場）":"運行中"):"已停止"],["模擬權益",fmt(eq)+" USDT"],
+   ["已實現獲利",fmt(dry.realized)+" USDT"],["持倉／已平倉",`${dry.open.length} / ${dry.closed.length}`],["目前 K 線",String(dry.i)]];
+  $("dryMetrics").innerHTML=cards.map(c=>`<div class="metric"><div class="k">${c[0]}</div><div class="v" style="font-size:17px">${c[1]}</div></div>`).join("");
+  $("dryOpen").innerHTML="<tr><th>#</th><th>交易對</th><th>進場價</th><th>現價（示範）</th><th>未實現 USDT</th><th>未實現 %</th></tr>"+
+   (dry.open.map(tr=>{const s=dry.series.find(x=>x.pair===tr.pair);const cur=s.candles[Math.min(dry.i,s.candles.length-1)].close;const u=tr.stake*(cur/tr.entry-1);
+     return`<tr><td>${tr.id}</td><td>${tr.pair}</td><td>${fmt(tr.entry,tr.entry<10?4:2)}</td><td>${fmt(cur,cur<10?4:2)}</td><td class="${cls(u)}">${fmt(u)}</td><td class="${cls(u)}">${pct(cur/tr.entry-1)}</td></tr>`}).join("")||'<tr><td colspan="6">無持倉</td></tr>');
+}
+function saveDry(){try{localStorage.setItem("freqtrade-showcase-dry",JSON.stringify({i:dry.i,realized:dry.realized,closed:dry.closed,seq:dry.seq}))}catch(e){}}
+function dryStop(){if(dryTimer)clearInterval(dryTimer);dryTimer=null;if(dry){dry.running=false;dryRender()}}
+$("dryStart").onclick=()=>{if(!dry||dry.i>=Math.min(...dry.series.map(s=>s.candles.length))-2)dryInit();
+  dry.p=readParams();dry.running=true;dry.stopEntry=false;dryLog("/start：dry-run 啟動（紙上模擬）。");
+  if(dryTimer)clearInterval(dryTimer);dryTimer=setInterval(dryStep,+$("drySpeed").value);dryRender()};
+$("drySpeed").onchange=()=>{if(dry&&dry.running){clearInterval(dryTimer);dryTimer=setInterval(dryStep,+$("drySpeed").value)}};
+$("dryStop").onclick=()=>{dryStop();dryLog("/stop：dry-run 停止（持倉保留在模擬帳戶）。")};
+$("dryStopEntry").onclick=()=>{if(dry){dry.stopEntry=true;dryLog("/stopentry：不再進新倉，既有持倉照常出場。");dryRender()}};
+$("dryForceExit").onclick=()=>{if(!dry)return;for(const tr of[...dry.open]){const s=dry.series.find(x=>x.pair===tr.pair);const cur=s.candles[Math.min(dry.i,s.candles.length-1)].close;
+  const r=(cur*(1-dry.p.fee-dry.p.slip))/(tr.entry*(1+dry.p.fee+dry.p.slip))-1;dry.realized+=tr.stake*r;
+  dry.closed.push({...tr,exit:cur,exitIdx:dry.i,profit:tr.stake*r,ratio:r,reason:"forceexit"});
+  dryLog(`/forceexit ${tr.pair} @ ${fmt(cur,cur<10?4:2)} 獲利 ${fmt(tr.stake*r)} USDT`)}
+  dry.open=[];dryRender();saveDry()};
+$("dryReset").onclick=()=>{dryStop();try{localStorage.removeItem("freqtrade-showcase-dry")}catch(e){}dryInit()};
+/* ---- Telegram mock ---- */
+const TG=["/start","/stop","/stopentry","/status","/profit","/performance","/balance","/daily 7","/forceexit all","/version","/help"];
+$("tgBtns").innerHTML=TG.map(c=>`<button data-tg="${c}">${c}</button>`).join("");
+document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{$("tgInput").value=b.dataset.tg;tgRun()});
+$("tgSend").onclick=tgRun;$("tgInput").addEventListener("keydown",e=>{if(e.key==="Enter")tgRun()});
+function tgRun(){
+  const cmd=$("tgInput").value.trim();if(!dry)dryInit();
+  const m=lastResult?lastResult.metrics:null;let out="";
+  if(cmd==="/start"){$("dryStart").click();out="dry-run 已啟動（本站 mock，未連 Telegram）。"}
+  else if(cmd==="/stop"){$("dryStop").click();out="dry-run 已停止。"}
+  else if(cmd==="/stopentry"){$("dryStopEntry").click();out="已停止新進場。"}
+  else if(cmd.startsWith("/forceexit")||cmd.startsWith("/fx")){$("dryForceExit").click();out="已強制平倉全部模擬持倉。"}
+  else if(cmd.startsWith("/status"))out=dry.open.length?dry.open.map(tr=>`#${tr.id} ${tr.pair} 進場 ${fmt(tr.entry,tr.entry<10?4:2)} 投入 ${tr.stake} USDT`).join("\n"):"目前無持倉（dry-run 模擬）。";
+  else if(cmd.startsWith("/profit"))out=`dry-run 已實現：${fmt(dry.realized)} USDT（${dry.closed.length} 筆）\n回測總獲利：${m?fmt(m.profit):"-"} USDT`;
+  else if(cmd==="/performance")out=m?`回測：${m.n} 筆，勝率 ${fmt(m.winrate*100,1)}%，獲利 ${fmt(m.profit)} USDT，最大回撤 ${pct(-m.maxDD)}`:"尚無回測結果。";
+  else if(cmd==="/balance")out=`模擬錢包權益：${fmt(dryEquity())} USDT（dry_run_wallet 起始 ${dry.p.wallet}）\n真實帳戶：未連接（本站不連帳戶）。`;
+  else if(cmd.startsWith("/daily"))out="mock：本站示範數據無真實日期，/daily 以回測總覽代替："+(m?`${m.n} 筆、獲利 ${fmt(m.profit)} USDT`:"-");
+  else if(cmd==="/version")out="Freqtrade 展示站（依原版文件重現，非原版軟體）。原版版本請查 github.com/freqtrade/freqtrade releases。";
+  else if(cmd==="/help")out="可用指令："+TG.join(" ")+"\n（原版另有 /profit_long、/profit_short、/status table 等，本站 mock 子集如上。）";
+  else out="不認識的指令。輸入 /help 看本站 mock 支援清單。";
+  $("tgOut").textContent=cmd+"\n→ "+out;
+}
+/* ---- CLI 盤點 ---- */
+const CLI=[
+["trade","交易模組（live／dry-run）","D 真實下單 blocked；dry-run 見④"],
+["create-userdir","建立 user_data 目錄","D 本站無檔案系統專案"],
+["new-config","建立新設定檔","B ⑥產生 config.json"],
+["show-config","顯示解析後設定","B ⑥設定預覽"],
+["new-strategy","建立新策略檔","B ⑥產生策略骨架"],
+["download-data","下載回測歷史數據","B 改上傳 CSV／示範數據，不連交易所"],
+["convert-data","K 線格式轉換","D 不做"],
+["convert-trade-data","成交數據格式轉換","D 不做"],
+["trades-to-ohlcv","成交轉 K 線","D 不做"],
+["list-data","列出已下載數據","C mock 清單"],
+["backtesting","回測模組","A ①②真能操作"],
+["backtesting-show","顯示過去回測結果","B ②結果表"],
+["backtesting-analysis","回測分析","B ②各對／出場原因分析"],
+["hyperopt","參數最佳化","B ③網格搜尋子集"],
+["hyperopt-list","列 hyperopt 結果","B ③結果表"],
+["hyperopt-show","顯示 hyperopt 細節","B ③每組指標"],
+["list-exchanges","列支援交易所","C mock 清單"],
+["list-markets","列交易所市場","C mock 清單"],
+["list-pairs","列交易對","C mock 清單"],
+["list-strategies","列可用策略","C mock 清單"],
+["list-hyperoptloss","列 loss functions","C mock 清單"],
+["list-freqaimodels","列 FreqAI 模型","C mock 清單（模型本身 blocked）"],
+["list-timeframes","列時間週期","C mock 清單"],
+["show-trades","顯示交易紀錄","B ②交易明細"],
+["test-pairlist","測試 pairlist 設定","B ①預覽按鈕"],
+["convert-db","資料庫遷移","D 不做"],
+["install-ui","安裝 FreqUI","C 本頁即 WebUI 子集"],
+["plot-dataframe","畫 K 線與指標","B ②價格圖"],
+["plot-profit","畫獲利圖","B ②資金曲線"],
+["webserver","Web 伺服器模組","C 本頁 mock"],
+["strategy-updater","更新舊策略檔","D 不做"],
+["lookahead-analysis","檢查未來函數偏誤","B 本站訊號只用過去 K 線、次根開盤成交"],
+["recursive-analysis","檢查遞迴公式問題","B 指標暖身期前不產生訊號"]];
+$("cliBtns").innerHTML=CLI.map((c,i)=>`<button data-cli="${i}">${c[0]}</button>`).join("");
+const MOCKOUT={"list-exchanges":"binance, okx, bybit, kraken, gate, bitget, htx, hyperliquid, bingx, bybit-eu, gate-eu, myokx（README 現貨清單，mock）",
+"list-timeframes":"1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1d, 1w（mock）",
+"list-strategies":"RsiStrategy, EmaCrossStrategy, MacdStrategy, BollingerStrategy（本站四種）",
+"list-hyperoptloss":"ShortTradeDur, OnlyProfit, Sharpe, SharpeDaily, Sortino, SortinoDaily, Calmar, MaxDrawDown, ProfitDrawDown（文件清單）",
+"list-freqaimodels":"LightGBMRegressor, XGBoostRegressor, PyTorchMLPRegressor 等（文件型態列名；本站不訓練模型）",
+"list-pairs":PAIRS.map(p=>p.s).join(", ")+"（本站示範五對）",
+"list-markets":"BTC/USDT, ETH/USDT, SOL/USDT, DOGE/USDT, XRP/USDT（mock）",
+"list-data":"demo: 5 pairs × timeframe K 線（種子合成）；或使用者上傳 CSV 一份"};
+document.querySelectorAll("[data-cli]").forEach(b=>b.onclick=()=>{const c=CLI[+b.dataset.cli];
+  $("cliOut").textContent=`freqtrade ${c[0]}\n原版用途：${c[1]}\n本站狀態：${c[2]}`+(MOCKOUT[c[0]]?`\nmock 輸出：${MOCKOUT[c[0]]}`:"")});
+</script>
+<script>
+const COV=[
+["Python 3.12+ 跨平台（Win/macOS/Linux）","D","本站是瀏覽器頁面，不裝 Python 環境"],
+["Persistence 持久化（sqlite）","B","dry-run 狀態存 localStorage 子集"],
+["Dry-run 不花真錢模擬","A","④逐根播放、持倉/餘額/日誌真操作（示範數據）"],
+["Backtesting 回測","A","①②多交易對、費用滑價、次根開盤成交"],
+["Hyperopt 機器學習參數最佳化","B","③網格搜尋子集，非 Optuna"],
+["FreqAI 自適應預測模型","D","需 ML 訓練管線，本站不做、不假裝"],
+["Whitelist 白名單（含動態）","A","①勾選＋排序取前 N"],
+["Blacklist 黑名單","A","①強制排除一對"],
+["Builtin WebUI","B","本頁即子集介面"],
+["Telegram 管理","C","⑤指令 mock 回覆，不連 Telegram"],
+["獲利以法幣顯示","A","USDT→TWD 手填匯率"],
+["Performance 績效報告","A","②各交易對表"],
+["支援現貨交易所（Binance/OKX/Bybit 等）","B","僅列名，不連線、不需金鑰"],
+["期貨／槓桿／做空","D","本站只做現貨做多紙上模擬"],
+["populate_indicators 指標（TA-Lib）","B","RSI/EMA/MACD/布林四種子集"],
+["populate_entry_trend 進場訊號","A","四種策略真產生訊號"],
+["populate_exit_trend 出場訊號","A","四種策略真產生訊號"],
+["minimal_roi 達標停利表","A","0/60/240 分鐘三階可調"],
+["stoploss 停損","A","K 線內低價觸發"],
+["trailing_stop 移動停損（含 positive/offset）","A","三參數皆可調"],
+["timeframe 時間週期","A","5m/15m/1h/4h/1d"],
+["stake_amount/max_open_trades/dry_run_wallet","A","三者皆真影響結果"],
+["動態 Pairlist（VolumePairList 等）","B","示範排序取前 N 子集"],
+["Protections 四種保護","B","Cooldown/StoplossGuard/MaxDrawdown/LowProfitPairs 簡化版"],
+["plot-dataframe / plot-profit 繪圖","B","②資金曲線＋價格進出場圖"],
+["download-data 下載歷史數據","B","改示範數據＋CSV 上傳，不連交易所"],
+["new-config / new-strategy 產生檔案","B","⑥依參數產生文字可下載"],
+["list-* 查詢指令群","C","⑦mock 清單"],
+["show-trades / backtesting-show / analysis","B","②明細與分析表"],
+["trade 真實下單","D","刻意 blocked：絕不下真單"],
+["lookahead / recursive 分析","B","設計上不用未來資料、指標暖身期不發訊號"],
+["convert-data 等格式轉換／convert-db","D","不做"],
+["install-ui / webserver","C","本頁 mock"],
+["hyperopt-list / hyperopt-show","B","③結果表"],
+["test-pairlist","B","①預覽按鈕"],
+["自訂 callbacks（custom_stoploss/roi/exit、加倉 DCA）","D","不做"],
+["訂單類型（limit/market、交易所停損、部分成交）","D","本站以開盤價/觸發價全額模擬成交"],
+["手續費／滑價模型","B","雙邊百分比子集"],
+["回測指標（Sharpe/Sortino/Calmar/SQN/PF/回撤）","B","公式近似，口徑已註明"],
+["strategy-updater／多策略同時運行","D","不做"]];
+function renderCov(){
+  const cnt={A:0,B:0,C:0,D:0};COV.forEach(c=>cnt[c[1]]++);
+  const total=COV.length,covered=cnt.A+cnt.B+cnt.C;
+  $("covChip").textContent=`覆蓋清單 ${total} 項：真操作 ${cnt.A}／子集 ${cnt.B}／mock ${cnt.C}／blocked ${cnt.D}`;
+  $("covMetrics").innerHTML=[
+   ["清單總項數",total],["A 真能操作",`${cnt.A}（${fmt(cnt.A/total*100,1)}%）`],
+   ["B 子集",cnt.B],["C mock",cnt.C],["D blocked",cnt.D],
+   ["涵蓋率（A+B+C）/總",`${covered}/${total}＝${fmt(covered/total*100,1)}%`],
+   ["嚴格口徑（只算 A）",`${cnt.A}/${total}＝${fmt(cnt.A/total*100,1)}%`]
+  ].map(c=>`<div class="metric"><div class="k">${c[0]}</div><div class="v" style="font-size:17px">${c[1]}</div></div>`).join("");
+  $("covTable").innerHTML="<tr><th>#</th><th>原版功能（README／文件）</th><th>本站狀態</th><th>說明</th></tr>"+
+   COV.map((c,i)=>`<tr><td>${i+1}</td><td style="white-space:normal">${c[0]}</td><td><span class="st st${c[1]}">${c[1]} ${{A:"真操作",B:"子集",C:"mock",D:"blocked"}[c[1]]}</span></td><td style="white-space:normal;text-align:left">${c[2]}</td></tr>`).join("");
+}
+/* init */
+$("pairChecks").innerHTML=PAIRS.map((p,i)=>`<label><input type="checkbox" value="${p.s}" ${i<3?"checked":""}> ${p.s}</label>`).join("");
+$("blacklist").innerHTML='<option value="">（無）</option>'+PAIRS.map(p=>`<option>${p.s}</option>`).join("");
+const STRATDESC={rsi:"文件 101 範例型：RSI 跌破進場門檻買、升破出場門檻賣。",ema:"快線由下穿上慢線買、反之賣。",macd:"MACD 柱由負翻正買、由正翻負賣（快慢線參數共用 EMA 設定）。",bb:"收盤跌破布林下軌買、回到中軌上方賣。"};
+function syncLabels(){$("rsiPeriodV").textContent=$("rsiPeriod").value;$("rsiBuyV").textContent=$("rsiBuy").value;
+  $("rsiSellV").textContent=$("rsiSell").value;$("stoplossV").textContent="-"+$("stoploss").value+"%";
+  $("stratDesc").textContent=STRATDESC[$("strategy").value]}
+let debounce=null;
+document.querySelectorAll("input,select").forEach(el=>{if(["tgInput","csvFile","drySpeed"].includes(el.id))return;
+  el.addEventListener("input",()=>{syncLabels();clearTimeout(debounce);debounce=setTimeout(render,250)})});
+$("runBtn").onclick=render;
+$("testPairlist").onclick=()=>updatePairlistOut(readParams());
+$("chartPair").onchange=()=>{if(lastResult)drawPrice(lastParams,lastResult)};
+$("dlTrades").onclick=()=>{if(!lastResult)return;const rows=[["id","pair","entry_idx","entry_price","exit_idx","exit_price","stake_usdt","profit_ratio","profit_usdt","exit_reason"],
+  ...lastResult.trades.map(t=>[t.id,t.pair,t.entryIdx,t.entry,t.exitIdx,t.exit,t.stake,t.ratio.toFixed(6),t.profit.toFixed(4),t.reason])];
+  download("freqtrade-showcase-trades.csv",rows.map(r=>r.join(",")).join("\n"))};
+$("dlConfig").onclick=()=>download("config.json",$("configOut").textContent);
+$("dlStrategy").onclick=()=>download("strategy.py",$("strategyOut").textContent);
+$("copyConfig").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($("configOut").textContent);
+$("copyStrategy").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($("strategyOut").textContent);
+$("csvFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{
+  const lines=txt.trim().split(/\r?\n/);const head=lines[0].toLowerCase().split(",").map(s=>s.trim());
+  const ix=k=>head.indexOf(k);const rows=[];
+  for(let i=1;i<lines.length;i++){const c=lines[i].split(",");const o=+c[ix("open")],h=+c[ix("high")],l=+c[ix("low")],cl=+c[ix("close")];
+    if([o,h,l,cl].every(Number.isFinite))rows.push({t:i,open:o,high:h,low:l,close:cl,vol:+c[ix("volume")]||0})}
+  if(rows.length<60){$("csvMsg").textContent=`解析到 ${rows.length} 根，太少（需 ≥60），未套用。`;return}
+  csvData=rows;$("csvMsg").textContent=`已載入 ${rows.length} 根 K 線，取代示範數據。`;render();dryStop();dry=null;dryInit();
+})};
+syncLabels();renderCov();render();dryInit();
+</script>
+</body>
+</html>
